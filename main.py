@@ -33,7 +33,7 @@ def forecast(game, drift):
     gp = math.log(drift) / 7
     peak = max(values)
     pos = values.index(peak)
-    if n >= 6 and peak >= max(400, 5 * median(values)) and pos >= n - 6:
+    if n >= 6 and peak >= max(400, 5 * median(values)) and pos >= n - 8:
         base = median(values[:pos] or values)
         final = visits + sum(base * math.exp(gp * t) + max(0, values[-1] - base) * .55 ** t
                              for t in range(1, 31))
@@ -52,13 +52,15 @@ def forecast(game, drift):
             sigma = .72
         else:
             growth = clamp(slope * (.45 + .55 * r2), -.04, .30)
-            rho = min(.995, .91 + .08 * stay * weekf + .02 * (r2 > .85))
+            rho = min(.995, .86 + .10 * stay * weekf + .02 * (r2 > .85))
             sigma = .45 + .30 * (1 - r2)
         final = visits
         for t in range(30):
             level *= math.exp(gp + (growth - gp) * rho ** t)
             final += level
     probability = .5 * (1 + math.erf((math.log(max(1, final)) - math.log(100000)) / sigma / math.sqrt(2)))
+    if n <= 4:
+        probability *= .4
     return probability, final, game['id']
 
 
